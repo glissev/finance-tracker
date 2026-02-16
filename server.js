@@ -4,7 +4,7 @@ const cors = require('cors');
 const path = require('path');
 
 const app = express();
-const PORT = 3001;
+const PORT = process.env.PORT || 3001;
 
 // Middleware
 app.use(cors());
@@ -18,6 +18,16 @@ const db = new sqlite3.Database('./finance.db', (err) => {
     console.log('Connected to SQLite database');
     initializeDatabase();
   }
+});
+
+// Health check endpoint
+app.get('/health', (req, res) => {
+  res.json({ 
+    status: 'ok', 
+    message: 'Server is running',
+    port: PORT,
+    environment: process.env.NODE_ENV || 'development'
+  });
 });
 
 // Create tables
@@ -294,9 +304,27 @@ app.get('/api/reports', (req, res) => {
   );
 });
 
+// Serve static files (CSS, JS, images, etc.)
+app.use(express.static(path.join(__dirname)));
+
+// Serve the frontend HTML at root
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+// Catch-all route - serve index.html for any other routes (for client-side routing)
+app.get('*', (req, res) => {
+  // Only serve index.html for non-API routes
+  if (!req.path.startsWith('/api')) {
+    res.sendFile(path.join(__dirname, 'index.html'));
+  }
+});
+
 // Start server
 app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+  console.log(`Server running on port ${PORT}`);
+  console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+  console.log(`Static files served from: ${__dirname}`);
 });
 
 // Graceful shutdown

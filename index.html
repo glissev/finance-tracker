@@ -506,7 +506,10 @@
   <script type="text/babel">
     const { useState, useEffect } = React;
 
-    const API_URL = 'http://localhost:3001/api';
+    // Use relative URL for API calls - works both locally and in production
+    const API_URL = window.location.hostname === 'localhost' 
+      ? 'http://localhost:3001/api' 
+      : '/api';
 
     function App() {
       const [activeTab, setActiveTab] = useState('expenses');
