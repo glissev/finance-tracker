@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinanceFlow - Track Your Money</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0e27;
+      --bg-secondary: #151b3d;
+      --bg-tertiary: #1e2749;
+      --accent-green: #00ff88;
+      --accent-red: #ff4757;
+      --accent-blue: #5f27cd;
+      --accent-yellow: #ffd32a;
+      --text-primary: #ffffff;
+      --text-secondary: #a4a9c5;
+      --text-muted: #6c7293;
+      --border: rgba(255, 255, 255, 0.1);
+      --shadow: rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(95, 39, 205, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(0, 255, 136, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 20%, rgba(255, 71, 87, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #root {
+      position: relative;
+      z-index: 1;
+    }
+
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+      min-height: 100vh;
+    }
+
+    header {
+      margin-bottom: 3rem;
+      animation: slideDown 0.6s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      font-size: 3.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .tagline {
+      color: var(--text-secondary);
+      font-size: 1.2rem;
+      font-weight: 300;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      animation: fadeIn 0.6s ease-out 0.2s both;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .nav-tab {
+      padding: 1rem 2rem;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.3s ease;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-tab.active {
+      color: var(--accent-green);
+    }
+
+    .nav-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--accent-green);
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        width: 0;
+      }
+      to {
+        width: 100%;
+      }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+      animation: fadeIn 0.6s ease-out 0.4s both;
+    }
+
+    @media (max-width: 968px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-secondary);
+      border-radius: 16px;
+      padding: 2rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px var(--shadow);
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 40px var(--shadow);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card h2 .icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .card h2 .icon.expense {
+      background: rgba(255, 71, 87, 0.2);
+    }
+
+    .card h2 .icon.income {
+      background: rgba(0, 255, 136, 0.2);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-family: 'Outfit', sans-serif;
+      transition: all 0.3s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-green);
+      box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.1);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    button {
+      padding: 0.875rem 2rem;
+      background: linear-gradient(135deg, var(--accent-green), #00d66c);
+      border: none;
+      border-radius: 8px;
+      color: var(--bg-primary);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Outfit', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 255, 136, 0.3);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    button.secondary:hover {
+      background: var(--bg-secondary);
+      box-shadow: 0 8px 20px rgba(255, 255, 255, 0.1);
+    }
+
+    .entries-list {
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .entries-list::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .entries-list::-webkit-scrollbar-track {
+      background: var(--bg-tertiary);
+      border-radius: 4px;
+    }
+
+    .entries-list::-webkit-scrollbar-thumb {
+      background: var(--accent-green);
+      border-radius: 4px;
+    }
+
+    .entry-item {
+      background: var(--bg-tertiary);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .entry-item:hover {
+      border-color: var(--border);
+      transform: translateX(4px);
+    }
+
+    .entry-info {
+      flex: 1;
+    }
+
+    .entry-description {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      font-size: 1.05rem;
+    }
+
+    .entry-meta {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .entry-amount {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-family: 'Space Mono', monospace;
+      margin-right: 1rem;
+    }
+
+    .entry-amount.expense {
+      color: var(--accent-red);
+    }
+
+    .entry-amount.income {
+      color: var(--accent-green);
+    }
+
+    .entry-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .entry-badge.expected {
+      background: rgba(255, 211, 42, 0.2);
+      color: var(--accent-yellow);
+    }
+
+    .entry-badge.actual {
+      background: rgba(95, 39, 205, 0.2);
+      color: #a29bfe;
+    }
+
+    .delete-btn {
+      padding: 0.5rem 1rem;
+      background: rgba(255, 71, 87, 0.2);
+      color: var(--accent-red);
+      font-size: 0.875rem;
+      margin-left: 1rem;
+    }
+
+    .delete-btn:hover {
+      background: rgba(255, 71, 87, 0.3);
+      box-shadow: 0 4px 12px rgba(255, 71, 87, 0.3);
+    }
+
+    .report-section {
+      animation: fadeIn 0.6s ease-out 0.4s both;
+    }
+
+    .report-header {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .report-header input {
+      flex: 1;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--bg-tertiary);
+      padding: 1.5rem;
+      border-radius: 12px;
+      border-left: 4px solid var(--accent-green);
+    }
+
+    .stat-card.negative {
+      border-left-color: var(--accent-red);
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      font-family: 'Space Mono', monospace;
+      color: var(--text-primary);
+    }
+
+    .stat-value.positive {
+      color: var(--accent-green);
+    }
+
+    .stat-value.negative {
+      color: var(--accent-red);
+    }
+
+    .report-table {
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .report-table table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .report-table th {
+      background: var(--bg-tertiary);
+      padding: 1rem;
+      text-align: left;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+    }
+
+    .report-table td {
+      padding: 1rem;
+      border-top: 1px solid var(--border);
+      font-family: 'Space Mono', monospace;
+    }
+
+    .report-table tr:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      opacity: 0.3;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2.5rem;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const API_URL = 'http://localhost:3001/api';
+
+    function App() {
+      const [activeTab, setActiveTab] = useState('expenses');
+      const [expenses, setExpenses] = useState([]);
+      const [incomes, setIncomes] = useState([]);
+      const [reportData, setReportData] = useState(null);
+      
+      // Form states
+      const [expenseForm, setExpenseForm] = useState({
+        description: '',
+        amount: '',
+        date: new Date().toISOString().split('T')[0],
+        type: 'actual',
+        category: ''
+      });
+      
+      const [incomeForm, setIncomeForm] = useState({
+        description: '',
+        amount: '',
+        date: new Date().toISOString().split('T')[0],
+        type: 'actual',
+        source: ''
+      });
+      
+      const [reportDates, setReportDates] = useState({
+        startDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0],
+        endDate: new Date().toISOString().split('T')[0]
+      });
+
+      useEffect(() => {
+        fetchExpenses();
+        fetchIncomes();
+      }, []);
+
+      const fetchExpenses = async () => {
+        try {
+          const response = await fetch(`${API_URL}/expenses`);
+          const data = await response.json();
+          setExpenses(data);
+        } catch (error) {
+          console.error('Error fetching expenses:', error);
+        }
+      };
+
+      const fetchIncomes = async () => {
+        try {
+          const response = await fetch(`${API_URL}/incomes`);
+          const data = await response.json();
+          setIncomes(data);
+        } catch (error) {
+          console.error('Error fetching incomes:', error);
+        }
+      };
+
+      const addExpense = async (e) => {
+        e.preventDefault();
+        try {
+          await fetch(`${API_URL}/expenses`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(expenseForm)
+          });
+          setExpenseForm({
+            description: '',
+            amount: '',
+            date: new Date().toISOString().split('T')[0],
+            type: 'actual',
+            category: ''
+          });
+          fetchExpenses();
+        } catch (error) {
+          console.error('Error adding expense:', error);
+        }
+      };
+
+      const addIncome = async (e) => {
+        e.preventDefault();
+        try {
+          await fetch(`${API_URL}/incomes`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(incomeForm)
+          });
+          setIncomeForm({
+            description: '',
+            amount: '',
+            date: new Date().toISOString().split('T')[0],
+            type: 'actual',
+            source: ''
+          });
+          fetchIncomes();
+        } catch (error) {
+          console.error('Error adding income:', error);
+        }
+      };
+
+      const deleteExpense = async (id) => {
+        try {
+          await fetch(`${API_URL}/expenses/${id}`, { method: 'DELETE' });
+          fetchExpenses();
+        } catch (error) {
+          console.error('Error deleting expense:', error);
+        }
+      };
+
+      const deleteIncome = async (id) => {
+        try {
+          await fetch(`${API_URL}/incomes/${id}`, { method: 'DELETE' });
+          fetchIncomes();
+        } catch (error) {
+          console.error('Error deleting income:', error);
+        }
+      };
+
+      const generateReport = async () => {
+        try {
+          const response = await fetch(
+            `${API_URL}/reports?startDate=${reportDates.startDate}&endDate=${reportDates.endDate}`
+          );
+          const data = await response.json();
+          setReportData(data);
+        } catch (error) {
+          console.error('Error generating report:', error);
+        }
+      };
+
+      const formatCurrency = (amount) => {
+        return new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'USD'
+        }).format(amount);
+      };
+
+      return (
+        <div className="app-container">
+          <header>
+            <h1>FinanceFlow</h1>
+            <p className="tagline">Track your money, master your future</p>
+          </header>
+
+          <div className="nav-tabs">
+            <button
+              className={`nav-tab ${activeTab === 'expenses' ? 'active' : ''}`}
+              onClick={() => setActiveTab('expenses')}
+            >
+              Expenses
+            </button>
+            <button
+              className={`nav-tab ${activeTab === 'incomes' ? 'active' : ''}`}
+              onClick={() => setActiveTab('incomes')}
+            >
+              Incomes
+            </button>
+            <button
+              className={`nav-tab ${activeTab === 'reports' ? 'active' : ''}`}
+              onClick={() => setActiveTab('reports')}
+            >
+              Reports
+            </button>
+          </div>
+
+          {activeTab === 'expenses' && (
+            <div className="grid">
+              <div className="card">
+                <h2>
+                  <span className="icon expense">📤</span>
+                  Add Expense
+                </h2>
+                <form onSubmit={addExpense}>
+                  <div className="form-group">
+                    <label>Description</label>
+                    <input
+                      type="text"
+                      value={expenseForm.description}
+                      onChange={(e) => setExpenseForm({ ...expenseForm, description: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label>Amount</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={expenseForm.amount}
+                        onChange={(e) => setExpenseForm({ ...expenseForm, amount: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label>Date</label>
+                      <input
+                        type="date"
+                        value={expenseForm.date}
+                        onChange={(e) => setExpenseForm({ ...expenseForm, date: e.target.value })}
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label>Type</label>
+                      <select
+                        value={expenseForm.type}
+                        onChange={(e) => setExpenseForm({ ...expenseForm, type: e.target.value })}
+                      >
+                        <option value="actual">Actual</option>
+                        <option value="expected">Expected</option>
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label>Category</label>
+                      <input
+                        type="text"
+                        value={expenseForm.category}
+                        onChange={(e) => setExpenseForm({ ...expenseForm, category: e.target.value })}
+                        placeholder="Optional"
+                      />
+                    </div>
+                  </div>
+                  <button type="submit">Add Expense</button>
+                </form>
+              </div>
+
+              <div className="card">
+                <h2>
+                  <span className="icon expense">📋</span>
+                  Recent Expenses
+                </h2>
+                <div className="entries-list">
+                  {expenses.length === 0 ? (
+                    <div className="empty-state">
+                      <div className="empty-state-icon">💸</div>
+                      <p>No expenses yet</p>
+                    </div>
+                  ) : (
+                    expenses.map((expense) => (
+                      <div key={expense.id} className="entry-item">
+                        <div className="entry-info">
+                          <div className="entry-description">{expense.description}</div>
+                          <div className="entry-meta">
+                            {expense.date} {expense.category && `• ${expense.category}`}
+                          </div>
+                        </div>
+                        <span className={`entry-badge ${expense.type}`}>{expense.type}</span>
+                        <div className="entry-amount expense">
+                          -{formatCurrency(expense.amount)}
+                        </div>
+                        <button
+                          className="delete-btn"
+                          onClick={() => deleteExpense(expense.id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'incomes' && (
+            <div className="grid">
+              <div className="card">
+                <h2>
+                  <span className="icon income">📥</span>
+                  Add Income
+                </h2>
+                <form onSubmit={addIncome}>
+                  <div className="form-group">
+                    <label>Description</label>
+                    <input
+                      type="text"
+                      value={incomeForm.description}
+                      onChange={(e) => setIncomeForm({ ...incomeForm, description: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label>Amount</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={incomeForm.amount}
+                        onChange={(e) => setIncomeForm({ ...incomeForm, amount: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label>Date</label>
+                      <input
+                        type="date"
+                        value={incomeForm.date}
+                        onChange={(e) => setIncomeForm({ ...incomeForm, date: e.target.value })}
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label>Type</label>
+                      <select
+                        value={incomeForm.type}
+                        onChange={(e) => setIncomeForm({ ...incomeForm, type: e.target.value })}
+                      >
+                        <option value="actual">Actual</option>
+                        <option value="expected">Expected</option>
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label>Source</label>
+                      <input
+                        type="text"
+                        value={incomeForm.source}
+                        onChange={(e) => setIncomeForm({ ...incomeForm, source: e.target.value })}
+                        placeholder="Optional"
+                      />
+                    </div>
+                  </div>
+                  <button type="submit">Add Income</button>
+                </form>
+              </div>
+
+              <div className="card">
+                <h2>
+                  <span className="icon income">📋</span>
+                  Recent Incomes
+                </h2>
+                <div className="entries-list">
+                  {incomes.length === 0 ? (
+                    <div className="empty-state">
+                      <div className="empty-state-icon">💰</div>
+                      <p>No incomes yet</p>
+                    </div>
+                  ) : (
+                    incomes.map((income) => (
+                      <div key={income.id} className="entry-item">
+                        <div className="entry-info">
+                          <div className="entry-description">{income.description}</div>
+                          <div className="entry-meta">
+                            {income.date} {income.source && `• ${income.source}`}
+                          </div>
+                        </div>
+                        <span className={`entry-badge ${income.type}`}>{income.type}</span>
+                        <div className="entry-amount income">
+                          +{formatCurrency(income.amount)}
+                        </div>
+                        <button
+                          className="delete-btn"
+                          onClick={() => deleteIncome(income.id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'reports' && (
+            <div className="report-section">
+              <div className="card">
+                <h2>Generate Report</h2>
+                <div className="report-header">
+                  <div className="form-group">
+                    <label>Start Date</label>
+                    <input
+                      type="date"
+                      value={reportDates.startDate}
+                      onChange={(e) => setReportDates({ ...reportDates, startDate: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>End Date</label>
+                    <input
+                      type="date"
+                      value={reportDates.endDate}
+                      onChange={(e) => setReportDates({ ...reportDates, endDate: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>&nbsp;</label>
+                    <button onClick={generateReport}>Generate</button>
+                  </div>
+                </div>
+
+                {reportData && (
+                  <>
+                    <h3 style={{ marginTop: '2rem', marginBottom: '1rem' }}>Summary</h3>
+                    <div className="stats-grid">
+                      <div className="stat-card">
+                        <div className="stat-label">Expected Income</div>
+                        <div className="stat-value positive">
+                          {formatCurrency(reportData.summary.expectedIncomes)}
+                        </div>
+                      </div>
+                      <div className="stat-card">
+                        <div className="stat-label">Actual Income</div>
+                        <div className="stat-value positive">
+                          {formatCurrency(reportData.summary.actualIncomes)}
+                        </div>
+                      </div>
+                      <div className="stat-card negative">
+                        <div className="stat-label">Expected Expenses</div>
+                        <div className="stat-value negative">
+                          {formatCurrency(reportData.summary.expectedExpenses)}
+                        </div>
+                      </div>
+                      <div className="stat-card negative">
+                        <div className="stat-label">Actual Expenses</div>
+                        <div className="stat-value negative">
+                          {formatCurrency(reportData.summary.actualExpenses)}
+                        </div>
+                      </div>
+                      <div className="stat-card">
+                        <div className="stat-label">Expected Balance</div>
+                        <div className={`stat-value ${reportData.summary.expectedBalance >= 0 ? 'positive' : 'negative'}`}>
+                          {formatCurrency(reportData.summary.expectedBalance)}
+                        </div>
+                      </div>
+                      <div className="stat-card">
+                        <div className="stat-label">Actual Balance</div>
+                        <div className={`stat-value ${reportData.summary.actualBalance >= 0 ? 'positive' : 'negative'}`}>
+                          {formatCurrency(reportData.summary.actualBalance)}
+                        </div>
+                      </div>
+                    </div>
+
+                    <h3 style={{ marginTop: '2rem', marginBottom: '1rem' }}>Variance Analysis</h3>
+                    <div className="report-table">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Category</th>
+                            <th>Expected</th>
+                            <th>Actual</th>
+                            <th>Variance</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>Income</td>
+                            <td>{formatCurrency(reportData.summary.expectedIncomes)}</td>
+                            <td>{formatCurrency(reportData.summary.actualIncomes)}</td>
+                            <td style={{ color: reportData.summary.incomeVariance >= 0 ? 'var(--accent-green)' : 'var(--accent-red)' }}>
+                              {formatCurrency(reportData.summary.incomeVariance)}
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>Expenses</td>
+                            <td>{formatCurrency(reportData.summary.expectedExpenses)}</td>
+                            <td>{formatCurrency(reportData.summary.actualExpenses)}</td>
+                            <td style={{ color: reportData.summary.expenseVariance <= 0 ? 'var(--accent-green)' : 'var(--accent-red)' }}>
+                              {formatCurrency(reportData.summary.expenseVariance)}
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.render(<App />, document.getElementById('root'));
+  </script>
+</body>
+</html>
